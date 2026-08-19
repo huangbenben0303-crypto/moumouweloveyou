@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fffaf0" />
+  <title>哞哞生日快乐</title>
+  <style>
+    :root { --milk:#fffdf6; --cream:#fff7dc; --yellow:#f6dfa1; --brown:#765b45; --brown-soft:#aa896b; --line:rgba(151,117,82,.35); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { width:100%; min-height:100%; margin:0; }
+    body { overflow:hidden; color:var(--brown); font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Arial Rounded MT Bold",sans-serif; background:radial-gradient(circle at 15% 18%,rgba(255,255,255,.95) 0 3px,transparent 4px),radial-gradient(circle at 85% 80%,rgba(255,255,255,.8) 0 4px,transparent 5px),linear-gradient(135deg,var(--milk),var(--cream)); }
+    body::before { content:"🐮 · 🐮 · 🐮 · 🐮 · 🐮 · 🐮 · 🐮 · 🐮 · 🐮"; position:fixed; inset:-20%; z-index:-1; overflow:hidden; color:rgba(179,137,90,.08); font-size:clamp(20px,4vw,34px); line-height:3.5; letter-spacing:1.2em; word-spacing:1em; transform:rotate(-15deg); pointer-events:none; }
+    .birthday-page { position:relative; display:grid; place-items:center; width:100%; min-height:100dvh; padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom)); overflow:hidden; cursor:pointer; isolation:isolate; }
+    .page-glow { position:absolute; width:min(76vw,430px); aspect-ratio:1; border-radius:50%; background:rgba(255,229,143,.34); filter:blur(18px); z-index:-1; animation:glow 4s ease-in-out infinite; }
+    .message-card { width:min(100%,760px); max-height:min(78dvh,720px); padding:clamp(24px,5vw,50px); overflow-y:auto; overscroll-behavior:contain; border:1px solid rgba(255,255,255,.92); border-radius:30px; background:rgba(255,253,245,.72); box-shadow:0 14px 40px rgba(144,108,62,.12),inset 0 1px 0 rgba(255,255,255,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); animation:breathe 4s ease-in-out infinite; scrollbar-width:thin; scrollbar-color:rgba(183,139,90,.35) transparent; }
+    .message-card::-webkit-scrollbar { width:5px; }
+    .message-card::-webkit-scrollbar-thumb { border-radius:99px; background:rgba(183,139,90,.3); }
+    .page-number { margin-bottom:16px; color:var(--brown-soft); font-size:13px; font-weight:700; letter-spacing:.18em; text-align:center; }
+    .message { margin:0; font-size:clamp(15px,3.9vw,18px); font-weight:500; line-height:2; letter-spacing:.025em; text-align:center; white-space:pre-line; }
+    .corner-cow { position:absolute; width:clamp(72px,18vw,125px); color:var(--line); pointer-events:none; animation:float 4.5s ease-in-out infinite; }
+    .corner-cow svg { display:block; width:100%; height:auto; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+    .top-left { top:14px; left:12px; transform:rotate(-8deg); }.top-right { top:14px; right:12px; transform:scaleX(-1) rotate(-8deg); animation-delay:-1.2s; }.bottom-left { bottom:14px; left:12px; transform:rotate(8deg); animation-delay:-2.1s; }.bottom-right { right:12px; bottom:14px; transform:scaleX(-1) rotate(8deg); animation-delay:-3.2s; }
+    .tap-hint { position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); color:rgba(118,91,69,.58); font-size:12px; letter-spacing:.12em; white-space:nowrap; pointer-events:none; animation:hint 2.2s ease-in-out infinite; }
+    .flash-cow { position:fixed; top:50%; left:50%; z-index:10; font-size:clamp(64px,20vw,130px); pointer-events:none; opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-20deg); }.flash-cow.active { animation:flash .65s ease-out forwards; }
+    @keyframes breathe { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } } @keyframes glow { 0%,100% { transform:scale(.92); opacity:.56; } 50% { transform:scale(1.1); opacity:.9; } } @keyframes float { 0%,100% { margin-top:0; } 50% { margin-top:-5px; } } @keyframes hint { 0%,100% { opacity:.35; } 50% { opacity:.9; } } @keyframes flash { 0% { opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-20deg); } 35% { opacity:1; transform:translate(-50%,-50%) scale(1.15) rotate(8deg); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.8) rotate(-8deg); } }
+    @media (max-width:420px) { .message-card { border-radius:24px; padding:23px 20px; }.message { line-height:1.9; }.corner-cow { opacity:.8; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; } }
+  </style>
+</head>
+<body>
+  <main class="birthday-page" id="birthdayPage" aria-label="生日祝福">
+    <div class="page-glow"></div>
+
+    <!-- 四角小牛装饰：只需修改 CSS，即不会影响文案和翻页逻辑 -->
+    <div class="corner-cow top-left" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M35 28 24 17l2 17M85 28l11-11-2 17"/><path d="M33 32c-8 5-12 15-10 28 3 20 20 31 37 31s34-11 37-31c2-13-2-23-10-28-9-6-45-6-54 0Z"/><path d="M42 53c4 0 7-3 7-7M78 53c-4 0-7-3-7-7M47 68c7 5 19 5 26 0"/><ellipse cx="60" cy="70" rx="17" ry="12"/><path d="M54 70h1M66 70h1M18 65c-9 4-11 11-8 17M31 38c5-4 10-5 15-5M89 38c-5-4-10-5-15-5"/></svg></div>
+    <div class="corner-cow top-right" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M35 28 24 17l2 17M85 28l11-11-2 17"/><path d="M33 32c-8 5-12 15-10 28 3 20 20 31 37 31s34-11 37-31c2-13-2-23-10-28-9-6-45-6-54 0Z"/><path d="M42 53c4 0 7-3 7-7M78 53c-4 0-7-3-7-7M47 68c7 5 19 5 26 0"/><ellipse cx="60" cy="70" rx="17" ry="12"/><path d="M54 70h1M66 70h1M18 65c-9 4-11 11-8 17M31 38c5-4 10-5 15-5M89 38c-5-4-10-5-15-5"/></svg></div>
+    <div class="corner-cow bottom-left" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M35 28 24 17l2 17M85 28l11-11-2 17"/><path d="M33 32c-8 5-12 15-10 28 3 20 20 31 37 31s34-11 37-31c2-13-2-23-10-28-9-6-45-6-54 0Z"/><path d="M42 53c4 0 7-3 7-7M78 53c-4 0-7-3-7-7M47 68c7 5 19 5 26 0"/><ellipse cx="60" cy="70" rx="17" ry="12"/><path d="M54 70h1M66 70h1M18 65c-9 4-11 11-8 17M31 38c5-4 10-5 15-5M89 38c-5-4-10-5-15-5"/></svg></div>
+    <div class="corner-cow bottom-right" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M35 28 24 17l2 17M85 28l11-11-2 17"/><path d="M33 32c-8 5-12 15-10 28 3 20 20 31 37 31s34-11 37-31c2-13-2-23-10-28-9-6-45-6-54 0Z"/><path d="M42 53c4 0 7-3 7-7M78 53c-4 0-7-3-7-7M47 68c7 5 19 5 26 0"/><ellipse cx="60" cy="70" rx="17" ry="12"/><path d="M54 70h1M66 70h1M18 65c-9 4-11 11-8 17M31 38c5-4 10-5 15-5M89 38c-5-4-10-5-15-5"/></svg></div>
+
+    <article class="message-card" id="messageCard">
+      <div class="page-number" id="pageNumber">第 1 页 · 哞哞生日快乐</div>
+      <p class="message" id="messageText"></p>
+    </article>
+    <div class="tap-hint">轻点任意位置，翻到下一页 ♡</div>
+  </main>
+  <div class="flash-cow" id="flashCow" aria-hidden="true">🐮</div>
+
+  <script>
+    /* 后续如要替换文案，只编辑这个数组内的三段文字即可。 */
+    const birthdayMessages = [
+`哞哞19岁生日快乐呀！！！很庆幸能够在大一下学期能够与你有更深一步的接触，也跟你成为了朋友！其实最开始对你有印象就是在学实面试排队的时候，本来就没几个男生来，你又排得那么前面，就会让我觉得“我去 这个男的有点厉害呀”。学屎的事情我觉得还是少说点比较好，但又确实不得不承认咱们也都是难兄难弟，才更加熟悉起来😂😂在和你成为朋友之后，我感觉最真实的你其实跟我大一上认识的完全不一样，在面对那些贱人的时候你敢骂、也敢一了百了、斩断杀绝，我感觉这是你让我最佩服的一点。当然你也是一只萌萌的小牛牛，精致的奶牛，一点都不糙，绝对不是牛来哈哈哈哈。说了些乱七八糟的话，总而言之我爱你哟哞哞，大一发生了好多事，但是请你相信生活马上就要翻篇，那些贱人贱事全都让他们滚蛋，而且你的身后还有很多爱你的人一直在承接着你呀！最后再祝你生日快乐呀，期待我们下学期的第一次旅行！
+——黄彦`,
+`To：最优雅知性温柔善良的小牛
+牛来！首先的首先，祝你生日快乐，新的一岁可以更加自信昂扬地绽放青春，越来越好越来越棒。特别特别幸运遇见了你呀，虽然平时我们在一起玩的时候你总是一头搞笑的哞哞，但是安静下来聊天的时候，总是能感受到我们的相似之处，不管是小时候的经历还是看世界的角度，我想表达的你瞬间就能get到真的超级爽！！心疼你的过去所以也知道成为现在的你有多么不容易，一路走来我们都很辛苦了吧，但还是用心地去爱着这个世界，理解这个世界，原谅这个世界。
+我们一起去旅行，一起出片，一起吃好吃的，一起看大海我想我会永远记得！（小时代家庭还要一起出去玩好多次哦！）最后的最后想说，同频的人可能有很多但是真诚的人少之又少，很幸运遇到了这只才华横溢的小牛同学！希望我和我们可以快快乐乐的走下去，生日快乐，爱你哦[亲亲]
+蟹籽`,
+`祝牛牛生日快乐呀！
+在中传在大一能和你成为好朋友真的感觉特别幸运～平时跟你相处，一起玩的时候，每次都觉得轻松又开心，特别幸福。其实我一直特别欣赏也很羡慕你的性格！因为牛牛，你一直是个特别勇敢、心思赤诚纯粹的人！你永远敢去做自己想做的事，不勉强自己将就不喜欢的人和事，愿意大方表达自己的喜欢与爱意，也会果断远离让你不舒服、心生厌烦的一切！
+在此祝你生日快乐！你真的特别特别好，是很珍贵的小男孩呀～希望往后的日子里，你不用过多在意旁人的眼光和评价，大大方方做最最真实的自己！！你一定要知道生活里总会有不少人暗自嫉妒你！但是牛牛不必为此内耗，或者是改变自己。希望你始终守住自己的热爱（比如模联哈哈哈哈哈哈哈哈！还有辩论）坚持自己想要的生活和目标，顺着自己的心意好好生活！！真心祝愿小牛，愿你往后每一天自在快乐，万事顺心，永远保持这份难得的本心(*¯︶¯*)。
+——丘佳`
+    ];
+
+    const page = document.getElementById('birthdayPage');
+    const card = document.getElementById('messageCard');
+    const text = document.getElementById('messageText');
+    const pageNumber = document.getElementById('pageNumber');
+    const flashCow = document.getElementById('flashCow');
+    let currentPage = 0;
+    let downX = 0;
+    let downY = 0;
+
+    function renderPage() {
+      text.textContent = birthdayMessages[currentPage];
+      pageNumber.textContent = `第 ${currentPage + 1} 页 · 哞哞生日快乐`;
+      card.scrollTop = 0;
+    }
+
+    function goToNextPage() {
+      flashCow.classList.remove('active');
+      void flashCow.offsetWidth;
+      flashCow.classList.add('active');
+      currentPage = (currentPage + 1) % birthdayMessages.length;
+      renderPage();
+    }
+
+    page.addEventListener('pointerdown', (event) => {
+      downX = event.clientX;
+      downY = event.clientY;
+    });
+
+    page.addEventListener('pointerup', (event) => {
+      const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
+      if (moved < 10) goToNextPage();
+    });
+
+    renderPage();
+  </script>
+</body>
+</html>
